@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovelCraft Agent - 长篇小说创作智能体工作台</title>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --google-gray-50: #f8f9fa;
+            --google-gray-100: #f1f3f4;
+            --google-gray-200: #e8eaed;
+            --google-gray-300: #dadce0;
+            --google-gray-700: #3c4043;
+            --google-gray-800: #2c3033;
+            --google-gray-900: #202124;
+            --google-blue: #1a73e8;
+            --google-blue-light: #e8f0fe;
+            --google-green: #34a853;
+            --google-red: #ea4335;
+            --google-yellow: #fbbc05;
+            
+            /* 谷歌经典彩虹渐变 (Gemini/Google 风格) */
+            --rainbow-gradient: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853);
+            --gemini-gradient: linear-gradient(135deg, #7a22ff, #00d2ff, #ff007f, #ffaa00);
+            
+            --shadow-subtle: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-card: 0 1px 2px 0 rgba(60,64,67,0.1), 0 2px 6px 2px rgba(60,64,67,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Roboto', sans-serif;
+            background-color: #ffffff;
+            color: var(--google-gray-900);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 彩虹顶部细条装饰 */
+        .top-rainbow-bar {
+            height: 4px;
+            background: var(--rainbow-gradient);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background-color: var(--google-gray-50);
+            border-right: 1px solid var(--google-gray-200);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 12px;
+            margin-top: 4px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-left: 12px;
+            margin-bottom: 32px;
+        }
+
+        .brand-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gemini-gradient);
+            animation: rotate 6s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 500;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 侧边栏可点击按钮 */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--google-gray-700);
+            text-decoration: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background-color: var(--google-gray-100);
+            color: var(--google-gray-900);
+        }
+
+        .nav-item.active {
+            background-color: var(--google-blue-light);
+            color: var(--google-blue);
+        }
+
+        .nav-divider {
+            height: 1px;
+            background-color: var(--google-gray-200);
+            margin: 16px 0;
+        }
+
+        /* 数据库连接指示器卡片 */
+        .db-status-card {
+            margin-top: auto;
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 12px;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.05);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--google-green);
+            margin-right: 6px;
+        }
+
+        /* 主内容区域，包含多个可切换的面板 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-top: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 面板基础样式 */
+        .app-panel {
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* 激活面板样式 */
+        .app-panel.active-panel {
+            display: flex;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            height: 64px;
+            border-bottom: 1px solid var(--google-gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--google-gray-900);
+        }
+
+        /* 彩虹按钮 */
+        .rainbow-btn {
+            background: white;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            background-clip: padding-box;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .rainbow-btn::before {
+            content: '';
+            position: absolute;
+            top: -1px; bottom: -1px; left: -1px; right: -1px;
+            background: var(--gemini-gradient);
+            border-radius: 20px;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .rainbow-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        /* ------------------------------------------------ */
+        /* 1. 工作台面板样式 (Workbench Panel) */
+        /* ------------------------------------------------ */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--google-gray-200);
+            overflow: hidden;
+        }
+
+        .col-left { width: 30%; }
+        .col-mid { width: 30%; background-color: var(--google-gray-50); }
+        .col-right { width: 40%; border-right: none; }
+
+        .col-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--google-gray-200);
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--google-gray-700);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .col-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--google-gray-700);
+        }
+
+        textarea, select, input {
+            width: 100%;
+            border: 1px solid var(--google-gray-300);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+            background-color: white;
+        }
+
+        textarea:focus, select:focus, input:focus {
+            border-color: var(--google-blue);
+        }
+
+        .agent-step {
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .agent-step.active {
+            border-left: 4px solid #7a22ff;
+        }
+
+        .step-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--google-gray-700);
+        }
+
+        .step-type {
+            font-weight: 500;
+            color: #7a22ff;
+            text-transform: uppercase;
+        }
+
+        .step-content {
+            background-color: var(--google-gray-50);
+            border-radius: 6px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--google-gray-200);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--google-gray-700);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover { color: var(--google-blue); }
+        .tab.active { color: var(--google-blue); border-bottom-color: var(--google-blue); }
+
+        .novel-output-box {
+            flex: 1;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 12px;
+            background-color: white;
+            padding: 24px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #2c3e50;
+            overflow-y: auto;
+            font-family: Georgia, serif;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+            white-space: pre-wrap;
+        }
+
+        .comparison-badge {
+            background: linear-gradient(90deg, #e8f0fe, #fce8e6);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 11px;
+            color: var(--google-blue);
+            font-weight: 500;
+        }
+
+        .loading-ring {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--google-gray-200);
+            border-radius: 50%;
+            border-top-color: var(--google-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ------------------------------------------------ */
+        /* 2. 数据库同步面板样式 (MySQL Sync Panel) */
+        /* ------------------------------------------------ */
+        .db-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .db-left-form {
+            width: 320px;
+            border-right: 1px solid var(--google-gray-200);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background-color: var(--google-gray-50);
+        }
+
+        .db-right-table {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .google-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .google-table th {
+            font-weight: 500;
+            color: var(--google-gray-700);
+            border-bottom: 2px solid var(--google-gray-200);
+            padding: 12px 16px;
+            background-color: var(--google-gray-50);
+        }
+
+        .google-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--google-gray-200);
+            color: var(--google-gray-900);
+        }
+
+        .google-table tr:hover {
+            background-color: var(--google-gray-50);
+        }
+
+        .btn-blue {
+            background-color: var(--google-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-blue:hover {
+            background-color: #1557b0;
+        }
+
+        /* ------------------------------------------------ */
+        /* 3. RAG 检索知识库面板样式 (RAG Panel) */
+        /* ------------------------------------------------ */
+        .rag-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .rag-left {
+            width: 40%;
+            border-right: 1px solid var(--google-gray-200);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: var(--google-gray-50);
+        }
+
+        .rag-right {
+            width: 60%;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .doc-card {
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-container {
+            width: 120px;
+            height: 6px;
+            background-color: var(--google-gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--google-green);
+            border-radius: 3px;
+        }
+
+        .search-box-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .rag-result-item {
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rag-result-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .score-badge {
+            color: var(--google-green);
+        }
+
+        /* ------------------------------------------------ */
+        /* 4. Prompt 工坊面板样式 (Prompt Panel) */
+        /* ------------------------------------------------ */
+        .prompt-container {
+            display: flex;
+            flex: 1;
+            padding: 24px;
+            gap: 24px;
+            overflow-y: auto;
+        }
+
+        .prompt-editor {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            background: white;
+            box-shadow: var(--shadow-card);
+        }
+
+        .prompt-settings {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: var(--google-gray-50);
+            border: 1px solid var(--google-gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* ------------------------------------------------ */
+        /* 5. 计费与接口监控面板样式 (Billing Panel) */
+        /* ------------------------------------------------ */
+        .billing-container {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--google-blue);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--google-gray-700);
+        }
+
+        .usage-bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .usage-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .usage-progress-bar-container {
+            flex: 1;
+            height: 8px;
+            background-color: var(--google-gray-200);
+            border-radius: 4px;
+            margin: 0 16px;
+            overflow: hidden;
+        }
+
+        .usage-progress-bar {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部装饰彩虹条 -->
+    <div class="top-rainbow-bar"></div>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <div class="brand-name">NovelCraft</div>
+        </div>
+
+        <!-- 侧边栏可点击选项卡 -->
+        <button class="nav-item active" data-target="workbench-panel">
+            <span>🏠</span> 智能写作工作台
+        </button>
+        <button class="nav-item" data-target="database-panel">
+            <span>👥</span> 角色设定 (MySQL Sync)
+        </button>
+        <button class="nav-item" data-target="rag-panel">
+            <span>📚</span> 世界观 RAG 知识库
+        </button>
+        <button class="nav-item" data-target="prompt-panel">
+            <span>🧠</span> Prompt 模板工坊
+        </button>
+        <button class="nav-item" data-target="billing-panel">
+            <span>📊</span> API 调用监控 & 计费
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <!-- 数据库状态卡片 -->
+        <div class="db-status-card">
+            <div style="font-weight: 500; margin-bottom: 8px; display: flex; align-items: center;">
+                <span class="status-dot"></span>
+                <span>腾讯云 MySQL 已连接</span>
+            </div>
+            <div style="color: var(--google-gray-700); margin-bottom: 4px;">Host: cd-db-tencent-01</div>
+            <div style="color: var(--google-gray-700); margin-bottom: 8px;">DBeaver 协同管理中</div>
+            <div style="font-size: 11px; color: var(--google-gray-700);">数据表：`character_details`, `relationship_graph`</div>
+        </div>
+    </div>
+
+    <!-- 主内容区，包含切换页面 -->
+    <div class="main-content">
+
+        <!-- ================================================ -->
+        <!-- 面板 1：智能写作工作台 -->
+        <!-- ================================================ -->
+        <div class="app-panel active-panel" id="workbench-panel">
+            <div class="top-nav">
+                <div class="section-title">大模型小说智能创作工作台 (Agent Arena)</div>
+                <button class="rainbow-btn" id="start-btn">⚡ 激活 Agent 自动创作</button>
+            </div>
+            <div class="workspace">
+                <!-- 章节大纲输入 -->
+                <div class="col col-left">
+                    <div class="col-header">
+                        <span>📝 章节与剧情设定</span>
+                    </div>
+                    <div class="col-body">
+                        <div class="input-group">
+                            <label for="chapter-title">章节标题</label>
+                            <input type="text" id="chapter-title" value="第101章：九鼎问世，天下动荡">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="chapter-plot">剧情大纲 / 触发指令</label>
+                            <textarea id="chapter-plot" rows="6" style="resize: none;">林啸孤身前往青铜神殿寻找失落的豫州鼎，在此处遭遇了宿敌叶尘的伏击。双方爆发激烈争夺。林啸必须在此时祭出他的家传绝学“九阳破虚掌”。</textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="primary-model">主笔模型路由器</label>
+                            <select id="primary-model">
+                                <option value="deepseek">DeepSeek-R1 (深度推理与情节大纲)</option>
+                                <option value="minimax">MiniMax-abab6 (文笔修饰与人物对话)</option>
+                                <option value="zhipu">智谱 GLM-4 (世界观知识检索校对)</option>
+                                <option value="volcengine">火山引擎 Doubao (剧情快速扩写)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent 思维链流 -->
+                <div class="col col-mid">
+                    <div class="col-header">
+                        <span>⚙️ Agent 执行流 (Thinking Stream)</span>
+                        <span id="loading-indicator" style="display: none;" class="loading-ring"></span>
+                    </div>
+                    <div class="col-body" id="log-container">
+                        <div style="text-align: center; color: var(--google-gray-700); margin-top: 40px; font-size: 13px;" id="idle-text">
+                            点击上方“激活 Agent 自动创作”按钮开始任务流
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 竞技场生成对比 -->
+                <div class="col col-right">
+                    <div class="col-header">
+                        <span>📖 创作成果 (Multi-LLM Output)</span>
+                        <span class="comparison-badge" id="source-badge">未生成</span>
+                    </div>
+                    <div class="col-body" style="gap: 12px;">
+                        <div class="tabs">
+                            <div class="tab active" data-model="deepseek">DeepSeek-R1</div>
+                            <div class="tab" data-model="minimax">MiniMax</div>
+                            <div class="tab" data-model="zhipu">智谱 GLM</div>
+                            <div class="tab" data-model="volc">火山引擎</div>
+                        </div>
+                        <div class="novel-output-box" id="output-box">
+                            作品尚未开始创作。当 Agent 启动后，不同模型生成的正文内容将在此处展示。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================ -->
+        <!-- 面板 2：角色设定 (MySQL Sync) -->
+        <!-- ================================================ -->
+        <div class="app-panel" id="database-panel">
+            <div class="top-nav">
+                <div class="section-title">腾讯云 MySQL 角色设定数据库管理 (DBeaver 协同模式)</div>
+                <div style="font-size: 13px; color: var(--google-green); font-weight: 500;">✓ 云端同步正常 (Latency: 28ms)</div>
+            </div>
+            <div class="db-container">
+                <!-- 添加角色侧边栏 -->
+                <div class="db-left-form">
+                    <h3 style="font-size: 14px; font-weight: 500; color: var(--google-gray-700); margin-bottom: 8px;">➕ 录入新设定数据</h3>
+                    <div class="input-group">
+                        <label for="db-char-name">人物姓名</label>
+                        <input type="text" id="db-char-name" placeholder="例如：苏清雪">
+                    </div>
+                    <div class="input-group">
+                        <label for="db-char-identity">身份 / 门派</label>
+                        <input type="text" id="db-char-identity" placeholder="例如：瑶池圣女">
+                    </div>
+                    <div class="input-group">
+                        <label for="db-char-weapon">法宝武器 / 境界</label>
+                        <input type="text" id="db-char-weapon" placeholder="例如：冰魄寒光剑">
+                    </div>
+                    <div class="input-group">
+                        <label for="db-char-relations">关联关系 (JSON格式)</label>
+                        <input type="text" id="db-char-relations" placeholder='{"师尊": "瑶池金母", "好友": "林啸"}'>
+                    </div>
+                    <button class="btn-blue" id="db-sync-btn" style="margin-top: 8px;">Sync to Tencent Cloud MySQL</button>
+                    <div id="db-sync-status" style="font-size: 12px; text-align: center; color: var(--google-green); min-height: 18px;"></div>
+                </div>
+                
+                <!-- 数据库表格显示 -->
+                <div class="db-right-table">
+                    <table class="google-table">
+                        <thead>
+                            <tr>
+                                <th>ID (Auto)</th>
+                                <th>姓名</th>
+                                <th>身份 / 境界</th>
+                                <th>法宝武器</th>
+                                <th>关联关系设定 (作为 Agent SQL 检索核心约束)</th>
+                                <th>数据状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="db-table-body">
+                            <tr>
+                                <td>1</td>
+                                <td><strong>林啸</strong></td>
+                                <td>林家少主 / 豫州鼎寻找者</td>
+                                <td>赤焰刀</td>
+                                <td>{"家传绝学": "九阳破虚掌", "宿敌": "叶尘"}</td>
+                                <td><span style="color: var(--google-green);">● Synced</span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><strong>叶尘</strong></td>
+                                <td>青帝传人 / 大荒剑客</td>
+                                <td>青帝剑</td>
+                                <td>{"关系": "林啸宿敌(生死对立)"}</td>
+                                <td><span style="color: var(--google-green);">● Synced</span></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><strong>姬沧海</strong></td>
+                                <td>大昭帝国豫王 / 权谋主导者</td>
+                                <td>九龙镇江玺</td>
+                                <td>{"盟友": "叶尘", "对立": "林啸"}</td>
+                                <td><span style="color: var(--google-green);">● Synced</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================ -->
+        <!-- 面板 3：世界观 RAG 知识库 -->
+        <!-- ================================================ -->
+        <div class="app-panel" id="rag-panel">
+            <div class="top-nav">
+                <div class="section-title">RAG (检索增强生成) 世界观本地背景知识库</div>
+            </div>
+            <div class="rag-container">
+                <!-- RAG 知识库文件管理 -->
+                <div class="rag-left">
+                    <h3 style="font-size: 14px; font-weight: 500; color: var(--google-gray-700);">📚 已挂载参考背景文档</h3>
+                    
+                    <div class="doc-card">
+                        <div>
+                            <div style="font-weight: 500; font-size: 13px;">大昭世界观_九鼎设定集.pdf</div>
+                            <div style="font-size: 11px; color: var(--google-gray-700); margin-top: 4px;">大小: 415 KB | 382 块段落</div>
+                        </div>
+                        <div class="progress-bar-container"><div class="progress-bar" style="width: 100%;"></div></div>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div>
+                            <div style="font-weight: 500; font-size: 13px;">大纲_故事大纲.md</div>
+                            <div style="font-size: 11px; color: var(--google-gray-700); margin-top: 4px;">大小: 38 KB | 45 块段落</div>
+                        </div>
+                        <div class="progress-bar-container"><div class="progress-bar" style="width: 100%;"></div></div>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div>
+                            <div style="font-weight: 500; font-size: 13px;">去AI味小说写作规范与润色规范.txt</div>
+                            <div style="font-size: 11px; color: var(--google-gray-700); margin-top: 4px;">大小: 9 KB | 12 块段落</div>
+                        </div>
+                        <div class="progress-bar-container"><div class="progress-bar" style="width: 100%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- 向量检索测试区 -->
+                <div class="rag-right">
+                    <h3 style="font-size: 14px; font-weight: 500; color: var(--google-gray-700);">🔍 Vector Query Simulator (向量检索实时仿真器)</h3>
+                    <div class="search-box-container">
+                        <input type="text" id="rag-query-input" value="豫州鼎有什么特征？" placeholder="输入搜索词测试语义召回...">
+                        <button class="btn-blue" id="rag-search-btn">向量检索</button>
+                    </div>
+                    
+                    <div style="font-size: 12px; color: var(--google-gray-700); font-weight: 500;">检索结果 (余弦相关度相似打分排序)：</div>
+                    <div id="rag-results-container" style="display: flex; flex-direction: column; gap: 12px;">
+                        <!-- 默认显示 -->
+                        <div class="rag-result-item">
+                            <div class="rag-result-meta">
+                                <span style="font-weight: 500; color: var(--google-blue);">Chunk #127 (大昭世界观_九鼎设定集.pdf)</span>
+                                <span class="score-badge">Cosine Similarity: 0.9412</span>
+                            </div>
+                            <div style="font-size: 13px; line-height: 1.5; color: var(--google-gray-800);">
+                                "...豫州鼎为九鼎之首，镇压中原龙脉。其鼎身雕刻上古江河大地之形，传闻注入真气后可激发出万丈土系防御罡气。大昭帝国历代君王皆试图将其从青铜神殿中取出以稳固江山..."
+                            </div>
+                        </div>
+                        
+                        <div class="rag-result-item">
+                            <div class="rag-result-meta">
+                                <span style="font-weight: 500; color: var(--google-blue);">Chunk #44 (大纲_故事大纲.md)</span>
+                                <span class="score-badge">Cosine Similarity: 0.8876</span>
+                            </div>
+                            <div style="font-size: 13px; line-height: 1.5; color: var(--google-gray-800);">
+                                "...剧情重要道具线索：豫州鼎。林啸在前往青铜神殿夺宝时，面临叶尘截杀。系统需要提取出豫州鼎重十二万斤的物理属性，并结合林啸家传武学九阳破虚掌进行激战情节的生成..."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================ -->
+        <!-- 面板 4：Prompt 模板工坊 -->
+        <!-- ================================================ -->
+        <div class="app-panel" id="prompt-panel">
+            <div class="top-nav">
+                <div class="section-title">Prompt 提示词工程模板集锦 (System Prompts)</div>
+            </div>
+            <div class="prompt-container">
+                <!-- 模板编辑器 -->
+                <div class="prompt-editor">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="system-prompt-text" style="font-size: 14px; font-weight: 500;">✏️ 系统提示词编辑区 (System Prompt Editor)</label>
+                        <select id="prompt-preset" style="width: 180px; padding: 6px;">
+                            <option value="wuxia">低魔玄幻/严肃权谋</option>
+                            <option value="chuanqi">都市异能/快节奏爽文</option>
+                            <option value="dialogue">专注于人物对手戏/高张力对话</option>
+                        </select>
+                    </div>
+                    <textarea id="system-prompt-text" style="flex: 1; font-family: monospace; font-size: 12px; line-height: 1.6; padding: 16px; resize: none;"># Role
+你是一名顶级网络小说长篇创作助手，擅长低魔权谋与热血国风动作描写。
+
+# Style Rules
+1. 严禁使用过多的网文修饰词（如“恐怖如斯”、“倒吸凉气”）。
+2. 使用洗练、留白的短句子渲染气氛，体现环境的压迫感。
+3. 对战描写动作需写实，体现出物理对抗与战术博弈，遵循低魔武侠设定。
+
+# Context Control (由 Agent 自动注入数据库检索结果)
+下列设定属于不可违背事实，必须强硬塞入文本逻辑中：
+- 角色姓名：{CHARACTER_NAMES}
+- 角色最新状态/武器/招式：{CHARACTER_FACTS}
+- 场景与道具背景设定：{RAG_CONTEXT}
+
+# Output Format
+仅输出小说正文段落，严禁带有任何多余的系统解释性废话。</textarea>
+                </div>
+                
+                <!-- 运行参数设定 -->
+                <div class="prompt-settings">
+                    <h3 style="font-size: 14px; font-weight: 500; color: var(--google-gray-700);">⚙️ LLM 生成参数控制</h3>
+                    
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Temperature (发散度)</span>
+                            <span id="val-temp" style="color: var(--google-blue);">0.85</span>
+                        </div>
+                        <input type="range" id="slide-temp" min="0" max="2" step="0.05" value="0.85">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Max Tokens (单词上限)</span>
+                            <span id="val-tokens" style="color: var(--google-blue);">2000</span>
+                        </div>
+                        <input type="range" id="slide-tokens" min="500" max="8000" step="100" value="2000">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Frequency Penalty (惩罚频次)</span>
+                            <span id="val-freq" style="color: var(--google-blue);">0.3</span>
+                        </div>
+                        <input type="range" id="slide-freq" min="-2" max="2" step="0.1" value="0.3">
+                    </div>
+
+                    <div style="font-size: 11px; color: var(--google-gray-700); line-height: 1.4; border-top: 1px solid var(--google-gray-200); padding-top: 12px; margin-top: 8px;">
+                        * 参数改变后，Agent 在发起 API 调用时会实时注入到 HTTP Header 及 Payload Payload 请求体中。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================ -->
+        <!-- 面板 5：API 监控与计费 -->
+        <!-- ================================================ -->
+        <div class="app-panel" id="billing-panel">
+            <div class="top-nav">
+                <div class="section-title">Multi-LLM API 调用实时状态监测与计费大盘</div>
+            </div>
+            <div class="billing-container">
+                <!-- 指标卡网格 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">今日总消耗金额 (USD)</span>
+                        <span class="stat-val">$1.42</span>
+                        <span style="font-size: 11px; color: var(--google-green);">较昨日增加 14%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">累计调用总 Token 数</span>
+                        <span class="stat-val">580,240</span>
+                        <span style="font-size: 11px; color: var(--google-gray-700);">平均 API Latency: 1.2s</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">主笔模型成功率 (SLO)</span>
+                        <span class="stat-val" style="color: var(--google-green);">99.8%</span>
+                        <span style="font-size: 11px; color: var(--google-gray-700);">今日失败次数: 1</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">云服务器数据库状态</span>
+                        <span class="stat-val" style="color: var(--google-green);">Active</span>
+                        <span style="font-size: 11px; color: var(--google-gray-700);">DB IOPS: 42</span>
+                    </div>
+                </div>
+
+                <!-- 进度条计费占比 -->
+                <div class="stat-card" style="width: 100%;">
+                    <h3 style="font-size: 14px; font-weight: 500; color: var(--google-gray-700); margin-bottom: 16px;">📊 各模型 API 算力及额度使用占比</h3>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        
+                        <div class="usage-bar-group">
+                            <div class="usage-bar-row">
+                                <span style="font-weight: 500;">DeepSeek-R1 (大纲逻辑路由)</span>
+                                <span>280,000 Tokens (折合 $0.14)</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div class="usage-progress-bar-container" style="margin: 0 12px 0 0;">
+                                    <div class="usage-progress-bar" style="width: 48%; background-color: #7a22ff;"></div>
+                                </div>
+                                <span style="font-size: 11px; font-weight: 500; width: 30px;">48%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="usage-bar-group">
+                            <div class="usage-bar-row">
+                                <span style="font-weight: 500;">MiniMax-abab6 (文笔修饰路由)</span>
+                                <span>190,000 Tokens (折合 $0.28)</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div class="usage-progress-bar-container" style="margin: 0 12px 0 0;">
+                                    <div class="usage-progress-bar" style="width: 32%; background-color: #00d2ff;"></div>
+                                </div>
+                                <span style="font-size: 11px; font-weight: 500; width: 30px;">32%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="usage-bar-group">
+                            <div class="usage-bar-row">
+                                <span style="font-weight: 500;">智谱 GLM-4 (数据库校验与RAG检索)</span>
+                                <span>80,000 Tokens (折合 $0.05)</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div class="usage-progress-bar-container" style="margin: 0 12px 0 0;">
+                                    <div class="usage-progress-bar" style="width: 14%; background-color: #ff007f;"></div>
+                                </div>
+                                <span style="font-size: 11px; font-weight: 500; width: 30px;">14%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="usage-bar-group">
+                            <div class="usage-bar-row">
+                                <span style="font-weight: 500;">火山引擎/豆包 (批量扩写路由)</span>
+                                <span>30,240 Tokens (折合 $0.015)</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div class="usage-progress-bar-container" style="margin: 0 12px 0 0;">
+                                    <div class="usage-progress-bar" style="width: 6%; background-color: #ffaa00;"></div>
+                                </div>
+                                <span style="font-size: 11px; font-weight: 500; width: 30px;">6%</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 💡 全局 SPA 点击跳转与面板切换逻辑 JS 脚本 -->
+    <script>
+        // --- 1. SPA 侧边栏按钮切换逻辑 ---
+        const navItems = document.querySelectorAll('.nav-item');
+        const panels = document.querySelectorAll('.app-panel');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有 nav-item 的 active 状态
+                navItems.forEach(nav => nav.classList.remove('active'));
+                
+                // 将当前点击的设为 active
+                this.classList.add('active');
+                
+                // 获取绑定的目标 panel ID
+                const targetPanelId = this.getAttribute('data-target');
+                
+                // 隐藏所有面板
+                panels.forEach(panel => panel.classList.remove('active-panel'));
+                
+                // 显示目标面板
+                const targetPanel = document.getElementById(targetPanelId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active-panel');
+                }
+            });
+        });
+
+        // --- 2. 智能写作工作台 (Panel 1) 交互逻辑 ---
+        const logs = [
+            {
+                type: "SQL Query",
+                desc: "自动检测设定，查询林啸与叶尘的关系及武器数据",
+                content: "SELECT name, identity, martial_arts, relationships FROM character_details WHERE name IN ('林啸', '叶尘');"
+            },
+            {
+                type: "DB Result",
+                desc: "从腾讯云数据库返回林啸与叶尘最新属性",
+                content: "林啸: 武器'赤焰刀', 绝学'九阳破虚掌'; 叶尘: 身份'青帝传人', 与林啸关系'宿敌(生死对立)'"
+            },
+            {
+                type: "RAG Retrieve",
+                desc: "基于向量检索，提取有关'豫州鼎'及'青铜神殿'的世界观设定",
+                content: "成功检索出 2 个 Chunk。匹配度 0.89。背景：豫州鼎乃夏后九鼎之首，镇压中原龙脉，神殿中设有上古禁制..."
+            },
+            {
+                type: "Prompt Compile",
+                desc: "合并数据库状态与 RAG 上下文，注入写作指导 Prompt",
+                content: "[System: 严肃低魔权谋风格][Context: 角色(林啸、叶尘), 场景(青铜神殿)][Rules: 必须使用绝招'九阳破虚掌', 严禁吃设定]"
+            },
+            {
+                type: "API Routing",
+                desc: "发起并发 API 调用并生成小说文本",
+                content: "DeepSeek (大纲编排) -> MiniMax (文笔渲染) -> 整合输出中"
+            }
+        ];
+
+        const modelOutputs = {
+            deepseek: `【DeepSeek-R1 (深度推理编排)】\n\n殿堂深处，青铜大鼎巍然屹立，鼎面上的饕餮纹在长明灯下闪烁着诡异的寒芒。\n\n林啸止步。刀锋般的直觉告诉他，危险已至。\n\n“林啸，你终究还是来了。”一个冰冷的声音自石柱阴影后响起。叶尘缓缓踱步而出，青帝剑出鞘，带起一抹微弱的碧芒。作为青帝传人，他绝不容许林啸染指豫州鼎。\n\n“叶尘！”林啸眼神微凝，赤焰刀指向对手，“多说无益，今日你我便在此做个了断！”\n\n空气瞬间凝固。叶尘长剑递出，剑势如狂风暴雨，直逼林啸咽喉。林啸大喝一声，赤焰刀脱手，双手在胸前交错，体内九阳真气奔涌而出，正是家传绝学——九阳破虚掌！`,
+            minimax: `【MiniMax-abab6 (精致文笔润色)】\n\n那尊被大昭九鼎之弈推上风口浪尖的豫州鼎，此刻就沉静地盘踞在神殿核心，四周空气由于禁制而显得滞涩难熬。\n\n林啸刚踏足于此，便闻得一声嗤笑。叶尘那一袭略显落拓的青衫在光影间流转，剑刃上碧波轻颤。“豫州鼎乃中原龙脉所系，你林啸背负家仇，也配染指？”\n\n林啸并不答话，赤焰刀上烈阳罡气轰然炸裂。两股内劲在虚空中猛烈撞击。叶尘剑招阴鸷，招招直奔要害，林啸心知此战凶险，当即沉气入丹田，十指虚悬，虚空轰然发出一声爆鸣！九阳破虚掌，出！`,
+            zhipu: `【智谱 GLM-4 (知识图谱校对版)】\n\n（根据大昭小说世界观校对：豫州鼎重十二万斤，位于青铜神殿第二层）\n\n神殿空旷，林啸的脚步声激起重重回音。他凝视着前方的豫州鼎，心潮澎湃。然而，一缕杀意瞬间锁定了他的后背。\n\n叶尘的青帝剑已至。对于林啸而言，这个纠缠了十年的宿敌是他踏足武道巅峰的最大障碍。叶尘的声音古井无波：“林啸，此地便是你的葬身之所。”\n\n林啸没有回头，反手一掌拍出。掌风炽热如烈阳，直接迎向了那抹青色剑锋。九阳破虚掌的威能，在这一刻彻底爆发。`,
+            volc: `【火山引擎 Doubao (快速扩写)】\n\n林啸终于来到了青铜神殿。他看着神殿中央的豫州鼎，深吸了一口气。但就在这时，他的宿敌叶尘突然从暗中冲了出来，手中的青帝剑直刺过来！\n\n“林啸，受死吧！”叶尘大喊。\n\n林啸急忙闪躲，拔出赤焰刀还击。两人在神殿中激战了数十个回合。林啸渐渐感到有些吃力，他决定使出最强的一招。他收起长刀，双掌向前推出，打出了威力巨大的九阳破虚掌！整个神殿都开始摇晃起来。`
+        };
+
+        let activeModel = 'deepseek';
+
+        document.getElementById('start-btn').addEventListener('click', function() {
+            const idleText = document.getElementById('idle-text');
+            if (idleText) idleText.remove();
+            
+            const logContainer = document.getElementById('log-container');
+            logContainer.innerHTML = '';
+            document.getElementById('loading-indicator').style.display = 'inline-block';
+            document.getElementById('source-badge').innerText = "生成中...";
+
+            let stepIdx = 0;
+            function addStep() {
+                if (stepIdx < logs.length) {
+                    const step = logs[stepIdx];
+                    const stepEl = document.createElement('div');
+                    stepEl.className = 'agent-step active';
+                    stepEl.innerHTML = `
+                        <div class="step-meta">
+                            <span class="step-type">${step.type}</span>
+                            <span>SUCCESS</span>
+                        </div>
+                        <div style="font-weight: 500;">${step.desc}</div>
+                        <div class="step-content">${step.content}</div>
+                    `;
+                    logContainer.appendChild(stepEl);
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                    
+                    if (stepIdx > 0) {
+                        logContainer.children[stepIdx - 1].classList.remove('active');
+                    }
+                    
+                    stepIdx++;
+                    setTimeout(addStep, 800);
+                } else {
+                    document.getElementById('loading-indicator').style.display = 'none';
+                    if (logContainer.children.length > 0) {
+                        logContainer.children[logContainer.children.length - 1].classList.remove('active');
+                    }
+                    showOutput();
+                }
+            }
+            addStep();
+        });
+
+        function showOutput() {
+            const box = document.getElementById('output-box');
+            box.innerText = modelOutputs[activeModel];
+            document.getElementById('source-badge').innerText = `已完成 (${activeModel.toUpperCase()})`;
+        }
+
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                activeModel = this.getAttribute('data-model');
+                if (document.getElementById('source-badge').innerText !== "未生成" && document.getElementById('source-badge').innerText !== "生成中...") {
+                    showOutput();
+                }
+            });
+        });
+
+        // --- 3. 角色数据库 (Panel 2) 模拟动态新增设定交互 ---
+        const dbSyncBtn = document.getElementById('db-sync-btn');
+        const dbTableBody = document.getElementById('db-table-body');
+        const dbSyncStatus = document.getElementById('db-sync-status');
+        let nextId = 4;
+
+        dbSyncBtn.addEventListener('click', function() {
+            const name = document.getElementById('db-char-name').value.trim();
+            const identity = document.getElementById('db-char-identity').value.trim();
+            const weapon = document.getElementById('db-char-weapon').value.trim();
+            const relations = document.getElementById('db-char-relations').value.trim();
+
+            if (!name) {
+                alert('请至少填写人物姓名！');
+                return;
+            }
+
+            dbSyncStatus.style.color = 'var(--google-blue)';
+            dbSyncStatus.innerText = '📡 Connecting Tencent Cloud MySQL...';
+            dbSyncBtn.disabled = true;
+
+            setTimeout(() => {
+                // 模拟 SQL 插入并刷新表格
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${nextId}</td>
+                    <td><strong>${name}</strong></td>
+                    <td>${identity || '暂无'}</td>
+                    <td>${weapon || '暂无'}</td>
+                    <td style="font-family: monospace; font-size: 11px;">${relations || '{}'}</td>
+                    <td><span style="color: var(--google-green);">● Synced</span></td>
+                `;
+                dbTableBody.appendChild(newRow);
+                nextId++;
+
+                dbSyncStatus.style.color = 'var(--google-green)';
+                dbSyncStatus.innerText = '✓ INSERT INTO character_details SUCCESS!';
+                dbSyncBtn.disabled = false;
+
+                // 清空输入框
+                document.getElementById('db-char-name').value = '';
+                document.getElementById('db-char-identity').value = '';
+                document.getElementById('db-char-weapon').value = '';
+                document.getElementById('db-char-relations').value = '';
+            }, 1200);
+        });
+
+        // --- 4. RAG 知识库检索 (Panel 3) 模拟语义搜索交互 ---
+        const ragSearchBtn = document.getElementById('rag-search-btn');
+        const ragResultsContainer = document.getElementById('rag-results-container');
+
+        ragSearchBtn.addEventListener('click', function() {
+            const query = document.getElementById('rag-query-input').value.trim();
+            if (!query) return;
+
+            ragResultsContainer.innerHTML = `
+                <div style="text-align: center; color: var(--google-gray-700); padding: 20px;">
+                    <span class="loading-ring"></span> 正在进行语义向量相似度打分计算 (Cosine Similarity)...
+                </div>
+            `;
+
+            setTimeout(() => {
+                ragResultsContainer.innerHTML = `
+                    <div class="rag-result-item" style="animation: fadeIn 0.5s;">
+                        <div class="rag-result-meta">
+                            <span style="font-weight: 500; color: var(--google-blue);">Chunk #127 (大昭世界观_九鼎设定集.pdf)</span>
+                            <span class="score-badge">Cosine Similarity: 0.9412</span>
+                        </div>
+                        <div style="font-size: 13px; line-height: 1.5; color: var(--google-gray-800);">
+                            对检索词 <strong>"${query}"</strong> 的匹配段落：“...豫州鼎为九鼎之首，镇压中原龙脉。其鼎身雕刻上古江河大地之形，传闻注入真气后可激发出万丈土系防御罡气。大昭帝国历代君王皆试图将其从青铜神殿中取出以稳固江山...”
+                        </div>
+                    </div>
+                    
+                    <div class="rag-result-item" style="animation: fadeIn 0.5s 0.2s; animation-fill-mode: both;">
+                        <div class="rag-result-meta">
+                            <span style="font-weight: 500; color: var(--google-blue);">Chunk #44 (大纲_故事大纲.md)</span>
+                            <span class="score-badge">Cosine Similarity: 0.8876</span>
+                        </div>
+                        <div style="font-size: 13px; line-height: 1.5; color: var(--google-gray-800);">
+                            对检索词 <strong>"${query}"</strong> 的辅助匹配：“...剧情重要道具线索：豫州鼎。林啸在前往青铜神殿夺宝时，面临叶尘截杀。系统需要提取出豫州鼎重十二万斤的物理属性，并结合林啸家传武学九阳破虚掌进行激战情节的生成...”
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        });
+
+        // --- 5. Prompt 参数滑块 (Panel 4) 响应逻辑 ---
+        const presets = {
+            wuxia: `# Role\n你是一名顶级网络小说长篇创作助手，擅长低魔权谋与热血国风动作描写。\n\n# Style Rules\n1. 严禁使用过多的网文修饰词（如“恐怖如斯”、“倒吸凉气”）。\n2. 使用洗练、留白的短句子渲染气氛，体现环境的压迫感。\n3. 对战描写动作需写实，遵循低魔武侠设定。`,
+            chuanqi: `# Role\n你是一名顶级网文快节奏爽文作家，擅长快节奏异能、装逼打脸爽感渲染。\n\n# Style Rules\n1. 突出主角技能的逆天特效与旁观者的震撼惊叹反应。\n2. 结构紧凑，以冲突性悬念收尾，吸引读者持续点击下一章。`,
+            dialogue: `# Role\n你是一名资深网文对话润色助手，擅长编写充满张力、深思熟虑的角色言语交锋。\n\n# Style Rules\n1. 人物对话字字珠玑，隐藏机锋与深意，做到言有尽而意无穷。\n2. 辅以眼神、神态与肢体小动作的特写以展现人物内心博弈。`
+        };
+
+        document.getElementById('prompt-preset').addEventListener('change', function() {
+            const presetVal = this.value;
+            const promptTextArea = document.getElementById('system-prompt-text');
+            if (presetVal === 'wuxia') promptTextArea.value = presets.wuxia + '\n\n# Context Control (由 Agent 自动注入数据库检索结果)\n下列设定属于不可违背事实：\n- 角色姓名：{CHARACTER_NAMES}\n- 角色设定：{CHARACTER_FACTS}\n- 背景设定：{RAG_CONTEXT}';
+            else if (presetVal === 'chuanqi') promptTextArea.value = presets.chuanqi + '\n\n# Context Control (由 Agent 自动注入数据库检索结果)\n下列设定属于不可违背事实：\n- 角色姓名：{CHARACTER_NAMES}\n- 角色设定：{CHARACTER_FACTS}\n- 背景设定：{RAG_CONTEXT}';
+            else if (presetVal === 'dialogue') promptTextArea.value = presets.dialogue + '\n\n# Context Control (由 Agent 自动注入数据库检索结果)\n下列设定属于不可违背事实：\n- 角色姓名：{CHARACTER_NAMES}\n- 角色设定：{CHARACTER_FACTS}\n- 背景设定：{RAG_CONTEXT}';
+        });
+
+        // 滑块数值更新
+        const slideTemp = document.getElementById('slide-temp');
+        const slideTokens = document.getElementById('slide-tokens');
+        const slideFreq = document.getElementById('slide-freq');
+
+        slideTemp.addEventListener('input', function() {
+            document.getElementById('val-temp').innerText = this.value;
+        });
+        slideTokens.addEventListener('input', function() {
+            document.getElementById('val-tokens').innerText = this.value;
+        });
+        slideFreq.addEventListener('input', function() {
+            document.getElementById('val-freq').innerText = this.value;
+        });
+
+    </script>
+</body>
+</html>

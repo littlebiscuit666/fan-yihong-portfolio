@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范一宏 - 个人主页 | AI Agent & 算法开发</title>
+    <!-- Google Fonts 导入 -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --google-white: #ffffff;
+            --google-gray-50: #f8f9fa;
+            --google-gray-100: #f1f3f4;
+            --google-gray-200: #e8eaed;
+            --google-gray-300: #dadce0;
+            --google-gray-700: #3c4043;
+            --google-gray-800: #5f6368;
+            --google-gray-900: #202124;
+            
+            --google-blue: #1a73e8;
+            --google-blue-hover: #1557b0;
+            --google-green: #34a853;
+            --google-yellow: #fbbc05;
+            --google-red: #ea4335;
+            
+            /* 经典彩虹和 Gemini 渐变色 */
+            --rainbow-gradient: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853);
+            --gemini-gradient: linear-gradient(135deg, #7a22ff, #00d2ff, #ff007f, #ffaa00);
+            --glass-background: rgba(255, 255, 255, 0.8);
+            
+            --shadow-card: 0 1px 3px 0 rgba(60,64,67,0.1), 0 4px 8px 3px rgba(60,64,67,0.05);
+            --shadow-hover: 0 4px 12px 0 rgba(60,64,67,0.15), 0 8px 24px 8px rgba(60,64,67,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Google Sans', sans-serif;
+            background-color: var(--google-white);
+            color: var(--google-gray-900);
+            line-height: 1.6;
+        }
+
+        /* 顶部彩虹装饰条 */
+        .top-rainbow-bar {
+            height: 4px;
+            background: var(--rainbow-gradient);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1001;
+        }
+
+        /* 导航栏 (Glassmorphism 效果) */
+        header {
+            position: fixed;
+            top: 4px;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: var(--glass-background);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--google-gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .header-scrolled {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gemini-gradient);
+        }
+
+        .logo-text {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--google-gray-700);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            position: relative;
+            padding: 6px 0;
+        }
+
+        nav a:hover {
+            color: var(--google-blue);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--google-blue);
+        }
+
+        /* Hero 引导区 */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 24px 80px 24px;
+            background: radial-gradient(circle at top right, rgba(122,34,255,0.03), transparent),
+                        radial-gradient(circle at bottom left, rgba(0,210,255,0.03), transparent);
+        }
+
+        .badge-main {
+            background-color: var(--google-gray-100);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--google-gray-700);
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--google-gray-200);
+        }
+
+        .hero h1 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            max-width: 800px;
+        }
+
+        .hero-gradient-text {
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--google-gray-700);
+            max-width: 600px;
+            margin-bottom: 32px;
+            font-weight: 300;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            border-radius: 24px;
+            padding: 12px 28px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--gemini-gradient);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(122, 34, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--google-gray-900);
+            border: 1px solid var(--google-gray-300);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--google-gray-50);
+            border-color: var(--google-gray-700);
+        }
+
+        /* 页面主要部分 */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .section-header h2 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            color: var(--google-gray-700);
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        /* 关于我模块 */
+        .about-grid {
+            display: flex;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .about-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .about-right {
+            width: 400px;
+            background: var(--google-gray-50);
+            border: 1px solid var(--google-gray-200);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--google-gray-200);
+            padding: 12px 0;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--google-gray-700);
+        }
+
+        /* 学习内容模块 */
+        .studies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .study-card {
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .study-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--google-blue);
+        }
+
+        .study-icon {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .study-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .study-card p {
+            font-size: 13px;
+            color: var(--google-gray-700);
+        }
+
+        /* 技术栈模块 */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .skill-card {
+            border: 1px solid var(--google-gray-200);
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .skill-card:hover {
+            background-color: var(--google-blue-light);
+            border-color: var(--google-blue);
+            transform: scale(1.02);
+        }
+
+        .skill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .skill-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* 项目模块 */
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .project-item {
+            display: flex;
+            background: white;
+            border: 1px solid var(--google-gray-200);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+        }
+
+        .project-item:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .project-left {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .project-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--google-blue);
+        }
+
+        .project-left h3 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .project-desc {
+            font-size: 14px;
+            color: var(--google-gray-700);
+            line-height: 1.7;
+        }
+
+        .project-techs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .tech-pill {
+            background-color: var(--google-gray-100);
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--google-gray-700);
+        }
+
+        /* ================================================ */
+        /* NovelCraft iframe 内嵌样式 */
+        /* ================================================ --> */
+        .arena-container {
+            width: 100%;
+            border: 1px solid var(--google-gray-300);
+            border-radius: 24px;
+            overflow: hidden;
+            background-color: white;
+            box-shadow: var(--shadow-hover);
+            height: 680px;
+            margin-top: 16px;
+        }
+
+        .arena-header-bar {
+            height: 48px;
+            background-color: var(--google-gray-50);
+            border-bottom: 1px solid var(--google-gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            font-size: 13px;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .b-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        iframe {
+            width: 100%;
+            height: calc(100% - 48px);
+            border: none;
+        }
+
+        /* 页脚 */
+        footer {
+            border-top: 1px solid var(--google-gray-200);
+            background-color: var(--google-gray-50);
+            padding: 48px 24px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--google-gray-700);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部装饰彩虹条 -->
+    <div class="top-rainbow-bar"></div>
+
+    <!-- 头部导航栏 -->
+    <header id="main-header">
+        <a href="#" class="logo">
+            <div class="logo-dot"></div>
+            <div class="logo-text">Fan Yihong</div>
+        </a>
+        <nav>
+            <a href="#" class="active" onclick="scrollToSec('home')">首页</a>
+            <a href="#about" onclick="scrollToSec('about')">关于我</a>
+            <a href="#studies" onclick="scrollToSec('studies')">学科背景</a>
+            <a href="#skills" onclick="scrollToSec('skills')">技术栈</a>
+            <a href="#projects" onclick="scrollToSec('projects')">个人项目</a>
+            <a href="#arena" onclick="scrollToSec('arena')">NovelCraft 智能体演练场</a>
+        </nav>
+    </header>
+
+    <!-- 首页模块 (Hero Area) -->
+    <section class="hero" id="home">
+        <div class="badge-main">🎓 211 数学专业硕士在读 / AI Agent 研发学习与实践者</div>
+        <h1>致力于应用数学逻辑，辅助<span class="hero-gradient-text">智能体（AI Agent）</span>工程落地</h1>
+        <p>深入学习 Python 数据管道、大模型微服务封装与 RAG 优化，尝试搭建多云 AI 开发环境，并在探索前沿 MCP 协议在物理工具集成中的可能性。<strong>目前正积极寻找大模型算法 / AI Agent 开发方向的实习生岗位。</strong></p>
+        <div class="cta-group">
+            <a href="#arena" class="btn btn-primary" onclick="scrollToSec('arena')">🎮 体验 NovelCraft 智能体</a>
+            <a href="#projects" class="btn btn-secondary" onclick="scrollToSec('projects')">浏览我的项目</a>
+        </div>
+    </section>
+
+    <!-- 关于我模块 -->
+    <section class="container" id="about">
+        <div class="section-header">
+            <h2>👤 关于我</h2>
+        </div>
+        <div class="about-grid">
+            <div class="about-left" style="display: flex; flex-direction: column; gap: 16px;">
+                <p style="font-size: 15px; color: var(--google-gray-700); font-weight: 400; text-align: justify;">
+                    我叫<strong>范一宏</strong>，本科与硕士均就读于<strong>中国矿业大学（211 / 双一流）数学与应用数学专业</strong>。本科阶段平均学分达 <strong>89.5</strong>（年级前 15%），因学业表现优秀<strong>获得免试保送研究生资格</strong>。期间曾荣获亚太地区数学建模竞赛一等奖、全国大学生数学竞赛三等奖等数理学术荣誉，具备深厚的概率论、测度论以及最优化理论功底，擅长复杂算法的逻辑推理与业务场景建模。
+                </p>
+                <p style="font-size: 15px; color: var(--google-gray-700); font-weight: 400; text-align: justify;">
+                    在数据与算法工程实践方面，我在<strong>安全风控科技公司（算法实习生）</strong>参与了反诈综合管理平台的研发工作。主导并设计了涉案号码的 IMEI 拓号与关系图谱自动生成 Pipeline，并利用 <strong>Pandas</strong> 开发了包含 8 个核心状态流转的高效清洗与特征提取状态机。通过 <strong>FastAPI</strong> 将核心业务逻辑封装为高性能微服务接口，并依托 <strong>Docker</strong> 容器化技术成功部署上线，具备稳定处理多批次海量敏感数据的生产环境运维能力。
+                </p>
+                <p style="font-size: 15px; color: var(--google-gray-700); font-weight: 400; text-align: justify;">
+                    同时，我是一名紧跟前沿的 <strong>AI Agent 与大模型技术极客</strong>。我自主搭建并持续维护着一套包含腾讯云、阿里云和华为云等 <strong>6 台云服务器的多云 AI 运行环境</strong>，基于 <strong>OpenClaw</strong> 实现了跨平台模型的低延迟路由分发。日常深度使用 Claude Code、Cursor 等智能化编码助手，对大模型的工具调用（Tool/Function Calling）有深入的实践。我深入研究并实现了多项 <strong>MCP（Model Context Protocol）</strong> 本地服务器配置，具备从 API 调用、提示词工程（Prompt Tuning）到智能体业务落地的完整工程实现能力。
+                </p>
+            </div>
+            <div class="about-right">
+                <div class="info-row">
+                    <span class="info-label">毕业院校</span>
+                    <span>中国矿业大学 (211)</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">主修专业</span>
+                    <span>数学与应用数学</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">荣誉奖项</span>
+                    <span>亚太数学建模一等奖</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">技能标签</span>
+                    <span>Python / SQL / Agent / RAG</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学科与学习背景模块 -->
+    <section class="container" id="studies" style="background-color: var(--google-gray-50); border-top: 1px solid var(--google-gray-200); border-bottom: 1px solid var(--google-gray-200); max-width: 100%;">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <div class="section-header">
+                <h2>📚 学科与学习背景</h2>
+                <p>扎实的数理基础是大模型应用演进的底层基石</p>
+            </div>
+            <div class="studies-grid">
+                
+                <div class="study-card">
+                    <div class="study-icon">📐</div>
+                    <h3>概率论、测度论与最优化</h3>
+                    <p>掌握最优化算法核心原理（如梯度下降、凸优化），为理解大语言模型在多维空间中向量相似度匹配（RAG）和 Embedding 微调提供严谨的理论指导。</p>
+                </div>
+                
+                <div class="study-card">
+                    <div class="study-icon">📈</div>
+                    <h3>方程稳定性与系统工程</h3>
+                    <p>对微分方程与稳定性理论有深刻研究。这套系统分析的思维模式被我迁移到大规模大模型 Pipeline 开发中，保障多步状态机在面对突发异常时具备优异的容错与健壮性。</p>
+                </div>
+                
+                <div class="study-card">
+                    <div class="study-icon">🧠</div>
+                    <h3>大模型与 Prompt 工程</h3>
+                    <p>紧跟大模型前沿学术与应用生态。长期跟踪包括 Chain-of-Thought (CoT)、ReAct（Reasoning+Acting）、Function Calling 以及 Structured Output（结构化生成约束）的设计与演化。</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术栈模块 -->
+    <section class="container" id="skills">
+        <div class="section-header">
+            <h2>🛠️ 核心技术栈</h2>
+            <p>熟练运用现代 AI 生态与大数据开发工具链</p>
+        </div>
+        <div class="skills-grid">
+            <div class="skill-card"><span class="skill-dot" style="background-color: #4285f4;"></span><span class="skill-name">Python (大模型/数据)</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #ea4335;"></span><span class="skill-name">SQL / MySQL</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #fbbc05;"></span><span class="skill-name">FastAPI / pymysql</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #34a853;"></span><span class="skill-name">Pandas 数据分析</span></div>
+            
+            <div class="skill-card"><span class="skill-dot" style="background-color: #7a22ff;"></span><span class="skill-name">MCP (Model Context Protocol)</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #00d2ff;"></span><span class="skill-name">Dify / LangChain</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #ff007f;"></span><span class="skill-name">向量检索与 RAG 优化</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #ffaa00;"></span><span class="skill-name">Prompt 提示词工程</span></div>
+            
+            <div class="skill-card"><span class="skill-dot" style="background-color: #202124;"></span><span class="skill-name">Docker 容器部署</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #5f6368;"></span><span class="skill-name">Linux / Shell 脚本</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #1a73e8;"></span><span class="skill-name">Spark 大数据处理</span></div>
+            <div class="skill-card"><span class="skill-dot" style="background-color: #34a853;"></span><span class="skill-name">Streamlit Web 仪表盘</span></div>
+        </div>
+    </section>
+
+    <!-- 个人项目经历模块 -->
+    <section class="container" id="projects" style="background-color: var(--google-gray-50); border-top: 1px solid var(--google-gray-200); border-bottom: 1px solid var(--google-gray-200); max-width: 100%;">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <div class="section-header">
+                <h2>🚀 核心项目经历</h2>
+                <p>通过解决行业真实痛点，展现工程落地价值</p>
+            </div>
+            
+            <div class="projects-list">
+                
+                <!-- 项目 1 -->
+                <div class="project-item">
+                    <div class="project-left">
+                        <span class="project-tag">大数据与反诈算法</span>
+                        <h3>反诈号码 IMEI 延拓与数据状态机 Pipeline</h3>
+                        <p class="project-desc">
+                            在南京安全风控科技实习期间，主导了反诈综合管理平台中核心关系挖掘模块的开发。系统以电话号码明细层层外扩，生成 IMEI 关联图谱，通过 FastAPI 微服务向公安机关和运营商提供服务。使用 Pandas 设计和实现了包含 8 个核心状态流转的数据清洗状态机，极大地缩短了案件研判排查链路。
+                        </p>
+                        <div class="project-techs">
+                            <span class="tech-pill">Python</span>
+                            <span class="tech-pill">Pandas</span>
+                            <span class="tech-pill">FastAPI</span>
+                            <span class="tech-pill">MySQL</span>
+                            <span class="tech-pill">Docker</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 项目 2 -->
+                <div class="project-item">
+                    <div class="project-left">
+                        <span class="project-tag">大模型插件与物理交互</span>
+                        <h3>Bosch-VM-Helper MCP 动力学计算智能体服务</h3>
+                        <p class="project-desc">
+                            基于 Anthropic 官方提出的 Model Context Protocol (MCP) 开放标准协议开发。为大模型（Claude Code, Cursor 等）提供数学求解器和反诈敏感词过滤等核心 Tools，特别整合了博世底盘动力学中的二阶阻尼振动稳定性方程计算（计算系统固有频率、阻尼比与特征根并判定系统收敛性），展现了理论数学与前沿智能体交互的巧妙融合。
+                        </p>
+                        <div class="project-techs">
+                            <span class="tech-pill">MCP 协议</span>
+                            <span class="tech-pill">FastMCP</span>
+                            <span class="tech-pill">Python</span>
+                            <span class="tech-pill">数理建模</span>
+                            <span class="tech-pill">Claude Code 集成</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 项目 3 -->
+                <div class="project-item">
+                    <div class="project-left">
+                        <span class="project-tag">多云基础设施</span>
+                        <h3>个人多云 AI 服务器集群配置与 API 路由中心</h3>
+                        <p class="project-desc">
+                            自主购买并维护了分布在腾讯云、阿里云、华为云等服务商的 6 台云端服务器。统一进行 AI 运行环境部署，通过配置 OpenClaw 实现跨平台模型（如 DeepSeek-R1、MiniMax、Qwen 等）接口统一路由分发、API 高并发请求承载以及横向性能对比。
+                        </p>
+                        <div class="project-techs">
+                            <span class="tech-pill">云原生服务器</span>
+                            <span class="tech-pill">Linux</span>
+                            <span class="tech-pill">OpenClaw</span>
+                            <span class="tech-pill">API 负载网关</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 交互智能体演示区 -->
+    <section class="container" id="arena">
+        <div class="section-header">
+            <h2>🎮 NovelCraft 智能体实时演示区</h2>
+            <p>体验结合腾讯云数据库（DBeaver 管理）与 RAG 的长篇写作智能体交互</p>
+        </div>
+        
+        <p style="font-size: 14px; color: var(--google-gray-700); text-align: center; margin-bottom: 24px; max-width: 800px; margin-left: auto; margin-right: auto;">
+            此区域实时内嵌了你所构建的小说智能体前端模块。它展现了如何通过 SQL 检索和 RAG 双记忆通道，对 DeepSeek、MiniMax 等模型的长文输出进行强事实物理约束。
+        </p>
+
+        <!-- 浏览器包装的 Iframe -->
+        <div class="arena-container">
+            <div class="arena-header-bar">
+                <div class="browser-dots">
+                    <span class="b-dot" style="background-color: var(--google-red);"></span>
+                    <span class="b-dot" style="background-color: var(--google-yellow);"></span>
+                    <span class="b-dot" style="background-color: var(--google-green);"></span>
+                </div>
+                <div style="font-family: monospace; color: var(--google-gray-800);">localhost:3000/workbench</div>
+                <div style="width: 48px;"></div>
+            </div>
+            <!-- 使用 iframe 相对路径调用刚才写的 Novel Agent HTML -->
+            <iframe src="../novel-writing-agent-ui/index.html"></iframe>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>© 2026 范一宏. Built with Passion for AI Agent Engineering.</p>
+        <p style="font-size: 11px; margin-top: 8px; color: var(--google-gray-800);">Tencent Cloud MySQL Sync | DBeaver | RAG | MCP Server | DeepSeek</p>
+    </footer>
+
+    <!-- 全局 JS 路由滚动交互 -->
+    <script>
+        function scrollToSec(id) {
+            event.preventDefault();
+            const target = document.getElementById(id);
+            if (target) {
+                // 滑动
+                const offsetTop = target.offsetTop - 64; // 减去 Header 高度
+                window.scrollTo({
+                    top: offsetTop,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // 导航栏滚动阴影效果
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('main-header');
+            if (window.scrollY > 20) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+
+            // 动态高亮当前所在 Section 的导航项
+            const scrollPos = window.scrollY + 100;
+            const sections = ['home', 'about', 'studies', 'skills', 'projects', 'arena'];
+            const navLinks = document.querySelectorAll('nav a');
+
+            sections.forEach((sec, idx) => {
+                const el = document.getElementById(sec);
+                if (el) {
+                    const top = el.offsetTop - 64;
+                    const height = el.offsetHeight;
+                    if (scrollPos >= top && scrollPos < top + height) {
+                        navLinks.forEach(link => link.classList.remove('active'));
+                        navLinks[idx].classList.add('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
